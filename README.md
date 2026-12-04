@@ -38,6 +38,27 @@ To run the tests: `bin/rails test`
 
 Reminder emails don't actually get sent in development. They're written to `tmp/mails` so you can read them.
 
+## Secrets management
+
+Secrets are kept in [Infisical](https://infisical.com) and injected as environment variables when the app starts. Nothing secret is committed, and `.env` files are gitignored.
+
+```
+infisical run --env=dev -- bin/rails server
+infisical run --env=dev -- bin/rails test
+```
+
+Development and tests don't actually need any secrets (emails go to `tmp/mails`, and Rails generates its own dev secret), so plain `bin/rails server` works too. The `prod` environment in Infisical holds what production needs:
+
+| Secret | What it's for |
+|---|---|
+| `SECRET_KEY_BASE` | Signs sessions and cookies. Rails reads it from the environment. |
+| `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Sending reminder emails. `production.rb` only switches to SMTP when these are set. |
+| `MAILER_FROM` | The reminder emails' from address |
+
+`.infisical.json` links the repo to the Infisical project. It only holds the project ID, so it's safe to commit.
+
+Tests run on every push with GitHub Actions (`.github/workflows/ci.yml`).
+
 ## Double-booking
 
 Two appointments overlap if one starts before the other ends and ends after the other starts:
@@ -72,7 +93,6 @@ When an appointment is booked, a job is scheduled for 24 hours before it starts 
 
 - The trigger is SQLite specific. On Postgres I'd swap it for an exclusion constraint on a time range.
 - Jobs use Rails' default in-process adapter, so scheduled reminders are lost if the server restarts. In production this should be Solid Queue or Sidekiq.
-- No email provider is set up for production.
 - Every staff login can do everything. No roles.
 - Working hours are one block per day, so no lunch breaks or days off.
 - No recurring appointments.

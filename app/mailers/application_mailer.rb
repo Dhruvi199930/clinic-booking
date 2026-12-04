@@ -1,3 +1,3 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: "bookings@clinic.test"
+  default from: ENV.fetch("MAILER_FROM", "bookings@clinic.test")
 end
