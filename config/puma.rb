@@ -3,6 +3,11 @@ threads threads_count, threads_count
 
 port ENV.fetch("PORT", 3000)
 
+# One process, no forked workers. Render sets WEB_CONCURRENCY, which would put
+# Puma in cluster mode; that doubles memory on a 512 MB instance and breaks
+# Solid Queue's async (threaded) mode below.
+workers 0
+
 plugin :tmp_restart
 
 # Background jobs run inside the web process. Render's free plan has 512 MB of
