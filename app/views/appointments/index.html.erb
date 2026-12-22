@@ -24,7 +24,12 @@
         <tr>
           <td><%= time_range(appointment) %></td>
           <td><%= link_to appointment.practitioner.name, appointment.practitioner %></td>
-          <td><%= appointment.patient.name %></td>
+          <td>
+            <%= appointment.patient.name %>
+            <% if appointment.pending_payment? %>
+              <br><span class="muted">Held until <%= appointment.hold_expires_at.strftime("%-l:%M %p") %>, awaiting deposit</span>
+            <% end %>
+          </td>
           <td class="muted"><%= appointment.notes %></td>
           <td>
             <%= button_to "Cancel", appointment, method: :delete, class: "button-link",

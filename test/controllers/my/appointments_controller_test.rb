@@ -69,5 +69,40 @@ module My
 
       assert_redirected_to appointments_path
     end
+
+    test "with deposits on, booking holds the slot and sends the patient to Stripe" do
+      checkout = Struct.new(:id, :url).new("cs_test_new", "https://checkout.stripe.com/c/pay/cs_test_new")
+
+      DepositPayments.stub(:enabled?, true) do
+        Stripe::Checkout::Session.stub(:create, checkout) do
+          post my_appointments_path, params: { appointment: {
+            practitioner_id: practitioners(:ana).id,
+            starts_at: appointments(:ana_morning).ends_at + 1.hour, duration_minutes: 30
+          } }
+        end
+      end
+
+      assert_redirected_to checkout.url
+      booking = patients(:sam).appointments.order(:created_at).last
+      assert booking.pending_payment?
+      assert_equal "cs_test_new", booking.stripe_checkout_session_id
+      assert_in_delta DepositPayments::HOLD.from_now, booking.hold_expires_at, 5.seconds
+    end
+
+    test "coming back from Stripe confirms the booking without waiting for the webhook" do
+      booking = appointments(:ana_morning)
+      booking.update_columns(status: "pending_payment", hold_expires_at: 20.minutes.from_now,
+                             stripe_checkout_session_id: "cs_test_back")
+      paid = Struct.new(:id, :payment_status, :payment_intent).new("cs_test_back", "paid", "pi_back")
+
+      DepositPayments.stub(:enabled?, true) do
+        Stripe::Checkout::Session.stub(:retrieve, paid) do
+          get my_appointments_path(checkout_session_id: "cs_test_back")
+        end
+      end
+
+      assert booking.reload.confirmed?
+      assert_select ".notice", /deposit is paid/
+    end
   end
 end

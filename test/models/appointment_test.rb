@@ -119,4 +119,26 @@ class AppointmentTest < ActiveSupport::TestCase
       build(starts_at: same_day_at(13)).save!
     end
   end
+
+  test "an unpaid hold blocks the slot until it expires" do
+    @existing.update_columns(status: "pending_payment", hold_expires_at: 10.minutes.from_now)
+    rival = build(starts_at: @existing.starts_at)
+
+    assert_not rival.save
+
+    travel 11.minutes do
+      assert rival.save, rival.errors.full_messages.to_sentence
+    end
+    assert_equal "expired", @existing.reload.status
+  end
+
+  test "confirming a deposit twice is harmless" do
+    @existing.update_columns(status: "pending_payment", hold_expires_at: 10.minutes.from_now)
+
+    assert @existing.confirm_deposit!("pi_1")
+    paid_at = @existing.reload.paid_at
+    assert @existing.confirm_deposit!("pi_1")
+    assert_equal paid_at, @existing.reload.paid_at
+  end
 end
+

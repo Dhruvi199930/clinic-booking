@@ -3,8 +3,13 @@ ENV["RAILS_ENV"] ||= "test"
 # which points at production (it's in Infisical's Production environment),
 # so they always use clinic_booking_test from config/database.yml.
 ENV.delete("DATABASE_URL")
+# Tests never talk to Stripe. Deposits stay off unless a test turns them on
+# and stubs the Stripe calls it needs.
+ENV.delete("STRIPE_SECRET_KEY")
+ENV.delete("STRIPE_WEBHOOK_SECRET")
 require_relative "../config/environment"
 require "rails/test_help"
+require "minitest/mock"
 
 module ActiveSupport
   class TestCase

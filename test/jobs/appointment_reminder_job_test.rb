@@ -17,4 +17,14 @@ class AppointmentReminderJobTest < ActiveJob::TestCase
       AppointmentReminderJob.perform_now(appointment.id)
     end
   end
+
+  test "no reminder for a booking whose deposit was never paid" do
+    appointment = appointments(:ana_morning)
+    appointment.update_columns(status: "pending_payment", hold_expires_at: 10.minutes.from_now)
+
+    assert_emails 0 do
+      AppointmentReminderJob.perform_now(appointment.id)
+    end
+  end
 end
+

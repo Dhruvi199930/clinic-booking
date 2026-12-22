@@ -11,6 +11,9 @@ Rails.application.routes.draw do
     resources :appointments, only: %i[index new create destroy]
   end
 
+  # Stripe calls this; it's authenticated by the signature, not a login.
+  post "stripe/webhooks" => "stripe_webhooks#create", as: :stripe_webhooks
+
   resource :signup, only: %i[new create]
   resource :demo, only: :create
   resource :session, only: %i[new create destroy]

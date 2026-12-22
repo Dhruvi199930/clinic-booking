@@ -26,6 +26,15 @@
     <small class="muted">Your practitioner reads this before the appointment.</small>
   </div>
 
-  <%= form.submit "Book" %>
+  <% if DepositPayments.enabled? %>
+    <p class="muted">
+      A <%= DepositPayments.amount_label %> deposit confirms the booking. We hold the time for you
+      for <%= DepositPayments::HOLD.in_minutes.round %> minutes while you pay.
+      Payments are in Stripe's test mode: use card 4242 4242 4242 4242, any future expiry date and any CVC.
+    </p>
+    <%= form.submit "Continue to payment" %>
+  <% else %>
+    <%= form.submit "Book" %>
+  <% end %>
   <%= link_to "Back", my_appointments_path %>
 <% end %>

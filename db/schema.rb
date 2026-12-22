@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_22_170100) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_22_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -25,10 +25,18 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_170100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "reason"
+    t.string "status", default: "confirmed", null: false
+    t.datetime "hold_expires_at"
+    t.datetime "paid_at"
+    t.string "stripe_checkout_session_id"
+    t.text "stripe_checkout_url"
+    t.string "stripe_payment_intent_id"
+    t.index ["hold_expires_at"], name: "index_appointments_on_hold_expires_at", where: "((status)::text = 'pending_payment'::text)"
     t.index ["patient_id"], name: "index_appointments_on_patient_id"
     t.index ["practitioner_id", "starts_at"], name: "index_appointments_on_practitioner_id_and_starts_at"
     t.index ["practitioner_id"], name: "index_appointments_on_practitioner_id"
-    t.exclusion_constraint "practitioner_id WITH =, tsrange(starts_at, ends_at) WITH &&", using: :gist, name: "appointments_no_overlap"
+    t.index ["stripe_checkout_session_id"], name: "index_appointments_on_stripe_checkout_session_id", unique: true
+    t.exclusion_constraint "practitioner_id WITH =, tsrange(starts_at, ends_at) WITH &&", where: "(status)::text <> 'expired'::text", using: :gist, name: "appointments_no_overlap"
   end
 
   create_table "patients", force: :cascade do |t|
@@ -198,6 +206,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_170100) do
     t.index ["expires_at"], name: "index_solid_queue_semaphores_on_expires_at"
     t.index ["key", "value"], name: "index_solid_queue_semaphores_on_key_and_value"
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
+  end
+
+  create_table "stripe_events", force: :cascade do |t|
+    t.string "stripe_id", null: false
+    t.string "event_type", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["stripe_id"], name: "index_stripe_events_on_stripe_id", unique: true
   end
 
   create_table "users", force: :cascade do |t|

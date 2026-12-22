@@ -8,13 +8,26 @@
 <% else %>
   <table>
     <thead>
-      <tr><th>When</th><th>With</th><th>Reason</th><th></th></tr>
+      <tr><th>When</th><th>With</th><th>Status</th><th>Reason</th><th></th></tr>
     </thead>
     <tbody>
       <% @upcoming.each do |appointment| %>
         <tr>
           <td><%= appointment.starts_at.strftime("%a %b %-d") %><br><span class="muted"><%= time_range(appointment) %></span></td>
           <td><%= appointment.practitioner.name %><br><span class="muted"><%= appointment.practitioner.specialty %></span></td>
+          <td>
+            <% if appointment.pending_payment? %>
+              Awaiting deposit<br>
+              <span class="muted">Held until <%= appointment.hold_expires_at.strftime("%-l:%M %p") %></span>
+              <% if appointment.stripe_checkout_url.present? %>
+                <br><%= link_to "Pay deposit", appointment.stripe_checkout_url %>
+              <% end %>
+            <% elsif appointment.paid_at %>
+              Confirmed<br><span class="muted">Deposit paid</span>
+            <% else %>
+              Confirmed
+            <% end %>
+          </td>
           <td class="muted"><%= appointment.reason %></td>
           <td>
             <%= button_to "Cancel", my_appointment_path(appointment), method: :delete, class: "button-link",
