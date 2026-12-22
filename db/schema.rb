@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_22_153100) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_22_170100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -24,6 +24,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_153100) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "reason"
     t.index ["patient_id"], name: "index_appointments_on_patient_id"
     t.index ["practitioner_id", "starts_at"], name: "index_appointments_on_practitioner_id_and_starts_at"
     t.index ["practitioner_id"], name: "index_appointments_on_practitioner_id"
@@ -206,7 +207,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_153100) do
     t.string "time_zone", default: "Pacific Time (US & Canada)", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "role", default: "staff", null: false
+    t.bigint "patient_id"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["patient_id"], name: "index_users_on_patient_id", unique: true
   end
 
   add_foreign_key "appointments", "patients"
@@ -219,4 +223,5 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_153100) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "users", "patients"
 end

@@ -1,5 +1,6 @@
 class Patient < ApplicationRecord
   has_many :appointments, dependent: :destroy
+  has_one :user, dependent: :nullify
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 

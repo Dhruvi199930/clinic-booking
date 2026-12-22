@@ -9,3 +9,11 @@ toronto:
   email: toronto@clinic.test
   password_digest: <%= BCrypt::Password.create("password") %>
   time_zone: Eastern Time (US & Canada)
+
+sam_account:
+  name: Sam Lee
+  email: sam@example.com
+  password_digest: <%= BCrypt::Password.create("password") %>
+  time_zone: Pacific Time (US & Canada)
+  role: patient
+  patient: sam

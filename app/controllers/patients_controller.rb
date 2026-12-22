@@ -1,4 +1,6 @@
 class PatientsController < ApplicationController
+  before_action :require_staff
+
   def index
     @patients = Patient.order(:name)
   end

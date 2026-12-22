@@ -1,0 +1,30 @@
+<h1>Create a patient account</h1>
+<p class="muted">Book and cancel your own appointments. Already have an account? <%= link_to "Log in", new_session_path %>.</p>
+
+<%= render "shared/errors", record: @user %>
+
+<%= form_with model: @user, url: signup_path do |form| %>
+  <%= hidden_field_tag :browser_time_zone, nil, id: "browser_time_zone" %>
+
+  <div class="field">
+    <%= form.label :name, "Full name" %>
+    <%= form.text_field :name, required: true, autofocus: true, autocomplete: "name" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :email %>
+    <%= form.email_field :email, required: true, autocomplete: "email" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :password %>
+    <%= form.password_field :password, required: true, minlength: 8, autocomplete: "new-password" %>
+    <small class="muted">At least 8 characters.</small>
+  </div>
+
+  <%= form.submit "Create account" %>
+<% end %>
+
+<script>
+  document.getElementById("browser_time_zone").value = Intl.DateTimeFormat().resolvedOptions().timeZone || ""
+</script>

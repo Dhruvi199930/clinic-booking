@@ -9,6 +9,7 @@ class Appointment < ApplicationRecord
 
   validates :starts_at, presence: true
   validates :duration_minutes, inclusion: { in: LENGTHS }
+  validates :reason, length: { maximum: 1000 }
   validate :starts_in_future, on: :create
   validate :within_working_hours, if: :time_or_practitioner_changed?
   validate :practitioner_is_free

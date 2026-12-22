@@ -1,0 +1,31 @@
+<h1>Book an appointment</h1>
+
+<%= render "shared/errors", record: @appointment %>
+
+<%= form_with model: @appointment, url: my_appointments_path do |form| %>
+  <div class="field">
+    <%= form.label :practitioner_id, "Who would you like to see?" %>
+    <%= form.collection_select :practitioner_id, Practitioner.order(:name), :id,
+          ->(p) { [ p.name, p.specialty ].compact_blank.join(" – ") }, prompt: "Choose…" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :starts_at, "Start time" %>
+    <%= form.datetime_local_field :starts_at, step: 900 %>
+  </div>
+
+  <div class="field">
+    <%= form.label :duration_minutes, "Length" %>
+    <%= form.select :duration_minutes, Appointment::LENGTHS.map { |m| [ "#{m} min", m ] } %>
+  </div>
+
+  <div class="field">
+    <%= form.label :reason, "What's the visit for?" %>
+    <%= form.text_area :reason, rows: 3, maxlength: 1000,
+          placeholder: "e.g. Lower back pain since a fall two weeks ago, worse when sitting" %>
+    <small class="muted">Your practitioner reads this before the appointment.</small>
+  </div>
+
+  <%= form.submit "Book" %>
+  <%= link_to "Back", my_appointments_path %>
+<% end %>

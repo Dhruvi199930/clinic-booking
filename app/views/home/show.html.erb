@@ -1,0 +1,82 @@
+<div class="wrap hero">
+  <div>
+    <h1>Book patients without double-booking them.</h1>
+    <p class="lead">
+      A booking system for small clinics. The front desk sees everyone's day,
+      patients book and cancel their own visits, and two appointments can never
+      end up on the same practitioner at the same time.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="#demo">Try the demo</a>
+      <%= link_to "Create a patient account", new_signup_path, class: "btn plain" %>
+    </div>
+  </div>
+
+  <div class="shot">
+    <div class="bar"><span></span><span></span><span></span></div>
+    <%= image_tag "/screenshot-appointments.png", alt: "The front desk's view of upcoming appointments, grouped by day" %>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>What it does</h2>
+    <div class="points">
+      <div>
+        <h3>One schedule for the front desk</h3>
+        <p>Every practitioner's upcoming appointments by day, with booking and cancelling in a couple of clicks.</p>
+      </div>
+      <div>
+        <h3>Patients book themselves</h3>
+        <p>Patients sign up, choose who they want to see and when, and say what the visit is for. They only ever see their own bookings.</p>
+      </div>
+      <div>
+        <h3>Working hours, in the right time zone</h3>
+        <p>Each practitioner has their own hours and zone. Bookings outside them are refused, including on the days the clocks change.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <h2>Try the demo</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Front desk</h3>
+        <p>See the whole clinic's schedule, add patients and practitioners, and try booking two people into the same slot.</p>
+        <dl class="creds">
+          <div><dt>Email</dt><dd><%= Demo::STAFF_EMAIL %></dd></div>
+          <div><dt>Password</dt><dd><%= Demo::PASSWORD %></dd></div>
+        </dl>
+        <%= button_to "Log in as front desk", demo_path(as: "staff"), class: "btn primary" %>
+      </div>
+      <div class="card">
+        <h3>Patient</h3>
+        <p>Log in as Alex Morgan, a patient at the sample clinic, and book or cancel your own appointments.</p>
+        <dl class="creds">
+          <div><dt>Email</dt><dd><%= Demo::PATIENT_EMAIL %></dd></div>
+          <div><dt>Password</dt><dd><%= Demo::PASSWORD %></dd></div>
+        </dl>
+        <%= button_to "Log in as patient", demo_path(as: "patient"), class: "btn primary" %>
+      </div>
+    </div>
+    <p class="note">
+      The demo accounts are shared, so other visitors may change things while you're looking around.
+      Please don't enter real health information. The app runs on a free server, so the first
+      page can take up to a minute to load if nobody has used it recently.
+    </p>
+  </div>
+</section>
+
+<section class="built">
+  <div class="wrap">
+    <h2>How it's built</h2>
+    <ul>
+      <li>Ruby on Rails 8 and PostgreSQL, hosted on Render with the database on Neon.</li>
+      <li>Double-booking is blocked in the database itself with an exclusion constraint on each practitioner's time ranges, so two requests at the same moment can't both get through.</li>
+      <li>Reminder emails are sent by background jobs (Solid Queue), running inside the web process to keep hosting free.</li>
+      <li>Times are stored in UTC and shown in each person's own time zone.</li>
+    </ul>
+  </div>
+</section>

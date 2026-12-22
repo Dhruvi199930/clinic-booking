@@ -33,12 +33,19 @@
   <body>
     <nav>
       <%= link_to "Clinic Booking", root_path, class: "brand" %>
-      <% if current_user %>
+      <% if current_user&.staff? %>
         <%= link_to "Appointments", appointments_path %>
         <%= link_to "Practitioners", practitioners_path %>
         <%= link_to "Patients", patients_path %>
+      <% elsif current_user %>
+        <%= link_to "My appointments", my_appointments_path %>
+      <% end %>
+      <% if current_user %>
         <%= link_to current_user.name, edit_account_path %>
         <%= button_to "Log out", session_path, method: :delete, class: "button-link" %>
+      <% else %>
+        <%= link_to "Log in", new_session_path %>
+        <%= link_to "Sign up", new_signup_path %>
       <% end %>
     </nav>
 

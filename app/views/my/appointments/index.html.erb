@@ -1,0 +1,27 @@
+<div class="header">
+  <h1>Your appointments</h1>
+  <%= link_to "Book an appointment", new_my_appointment_path, class: "button" %>
+</div>
+
+<% if @upcoming.empty? %>
+  <p class="muted">You have nothing booked. Pick a practitioner and a time that suits you.</p>
+<% else %>
+  <table>
+    <thead>
+      <tr><th>When</th><th>With</th><th>Reason</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% @upcoming.each do |appointment| %>
+        <tr>
+          <td><%= appointment.starts_at.strftime("%a %b %-d") %><br><span class="muted"><%= time_range(appointment) %></span></td>
+          <td><%= appointment.practitioner.name %><br><span class="muted"><%= appointment.practitioner.specialty %></span></td>
+          <td class="muted"><%= appointment.reason %></td>
+          <td>
+            <%= button_to "Cancel", my_appointment_path(appointment), method: :delete, class: "button-link",
+                  form: { onsubmit: "return confirm('Cancel this appointment?')" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

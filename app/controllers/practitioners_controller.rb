@@ -1,4 +1,5 @@
 class PractitionersController < ApplicationController
+  before_action :require_staff
   before_action :set_practitioner, only: %i[show edit update]
 
   def index

@@ -1,4 +1,6 @@
 class AppointmentsController < ApplicationController
+  before_action :require_staff
+
   def index
     appointments = Appointment.upcoming.includes(:practitioner, :patient)
     @days = appointments.group_by { |a| a.starts_at.to_date }
