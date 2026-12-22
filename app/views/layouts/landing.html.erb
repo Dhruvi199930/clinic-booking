@@ -30,6 +30,7 @@
       .shot .bar { height: 28px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #f4f5f4; }
       .shot .bar span { width: 9px; height: 9px; border-radius: 50%; background: #d5d9d7; }
       .shot img { display: block; width: 100%; height: auto; }
+      section:last-child { padding-bottom: 4.5rem; }
       section { padding: 3rem 0; border-top: 1px solid var(--line); }
       section h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 1.7rem; margin: 0 0 1.5rem; }
       .points { display: grid; grid-template-columns: 1fr; gap: 1.75rem; }
@@ -47,7 +48,6 @@
       .built ul { margin: 0; padding-left: 1.1rem; color: var(--soft); }
       .built li { margin-bottom: .4rem; }
       .built code { font-size: .88em; color: var(--ink); }
-      footer { border-top: 1px solid var(--line); padding: 1.5rem 0 2.5rem; color: var(--soft); font-size: .9rem; }
       @media (min-width: 820px) {
         .hero { grid-template-columns: 5fr 6fr; align-items: center; padding: 5rem 0 4rem; }
         .points { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
@@ -74,11 +74,5 @@
       <%= yield %>
     </main>
 
-    <footer>
-      <div class="wrap">
-        A personal project by Dhruvi Shah ·
-        <a href="https://github.com/Dhruvi199930/clinic-booking">Source on GitHub</a>
-      </div>
-    </footer>
   </body>
 </html>
