@@ -4,3 +4,11 @@ threads threads_count, threads_count
 port ENV.fetch("PORT", 3000)
 
 plugin :tmp_restart
+
+# Background jobs run inside the web process. Render's free plan has 512 MB of
+# memory, which isn't enough for Solid Queue's default forked worker processes,
+# so they run as threads instead.
+if ENV["SOLID_QUEUE_IN_PUMA"]
+  plugin :solid_queue
+  solid_queue_mode :async
+end

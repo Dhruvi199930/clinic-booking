@@ -24,7 +24,7 @@ Every page needs a login:
 
 ## Running it locally
 
-You need Ruby 3.4 and the `sqlite3` command line tool (macOS already has it).
+You need Ruby 3.4 and Postgres running locally (`brew install postgresql@17 && brew services start postgresql@17` on a Mac).
 
 ```
 bundle install
@@ -71,9 +71,17 @@ I store `ends_at` on the appointment instead of calculating it from `duration_mi
 
 Since it's `<` and `>` and not `<=`, back-to-back bookings are allowed (one ends at 10:30, the next starts at 10:30).
 
-The model validation alone isn't enough though. Two requests can both check, both see the slot is free, and both insert. So there's also a SQLite trigger that runs the same check on insert and update and aborts if there's a clash. SQLite only does one write at a time, so the second insert always sees the first. `Appointment#save` catches that error and turns it into the same "already booked" message the form shows normally.
+The model validation alone isn't enough though. Two requests can both check, both see the slot is free, and both insert. So the database enforces it too, with a Postgres exclusion constraint:
 
-Because of the trigger the schema is kept in `db/structure.sql` instead of `schema.rb`, since `schema.rb` can't store triggers.
+```ruby
+add_exclusion_constraint :appointments,
+  "practitioner_id WITH =, tsrange(starts_at, ends_at) WITH &&",
+  using: :gist, name: "appointments_no_overlap"
+```
+
+It rejects any row whose practitioner matches and whose time range overlaps (`&&`) an existing one, however many requests arrive at once. The `btree_gist` extension is what lets one index combine the `=` and the range check. Ranges default to `[start, end)`, so back-to-back bookings still pass. `Appointment#save` catches the violation and turns it into the same "already booked" message the form shows normally.
+
+The first version ran on SQLite and used a trigger for this. Moving to Postgres for deployment meant replacing it; the old migration is kept but skips itself on Postgres, so the history stays honest.
 
 ## Working hours and time zones
 
@@ -91,7 +99,6 @@ When an appointment is booked, a job is scheduled for 24 hours before it starts 
 
 ## What's missing
 
-- The trigger is SQLite specific. On Postgres I'd swap it for an exclusion constraint on a time range.
 - Jobs use Rails' default in-process adapter, so scheduled reminders are lost if the server restarts. In production this should be Solid Queue or Sidekiq.
 - Every staff login can do everything. No roles.
 - Working hours are one block per day, so no lunch breaks or days off.

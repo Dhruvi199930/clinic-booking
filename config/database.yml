@@ -1,16 +1,20 @@
 default: &default
-  adapter: sqlite3
+  adapter: postgresql
+  encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  timeout: 5000
 
+# Locally this uses the Postgres from Homebrew. In CI, PGHOST/PGUSER/PGPASSWORD
+# point it at the Postgres service container instead.
 development:
   <<: *default
-  database: storage/development.sqlite3
+  database: clinic_booking_development
 
 test:
   <<: *default
-  database: storage/test.sqlite3
+  database: clinic_booking_test
 
+# Neon's connection string, synced from Infisical to Render. Jobs (Solid Queue)
+# live in this same database.
 production:
   <<: *default
-  database: storage/production.sqlite3
+  url: <%= ENV["DATABASE_URL"] %>

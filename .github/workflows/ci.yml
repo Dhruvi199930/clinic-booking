@@ -8,19 +8,36 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # The pg gem reads these, so config/database.yml needs no CI-specific settings.
+    env:
+      RAILS_ENV: test
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+
     steps:
       - uses: actions/checkout@v4
 
-      # structure.sql is loaded with the sqlite3 command line tool.
-      - name: Install sqlite3
-        run: sudo apt-get update && sudo apt-get install -y sqlite3
-
+      # Uses the version in .ruby-version, the same one Render runs.
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
           bundler-cache: true
 
-      # Tests need no secrets: dev and test write emails to files and
-      # generate their own secret_key_base.
+      # Tests need no secrets: emails go to the test mailer and Rails generates
+      # its own secret_key_base.
       - name: Run tests
         run: bin/rails db:test:prepare test

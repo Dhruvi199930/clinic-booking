@@ -1,4 +1,8 @@
 ENV["RAILS_ENV"] ||= "test"
+# Tests wipe and reload their database. Never let them follow DATABASE_URL,
+# which points at production (it's in Infisical's Production environment),
+# so they always use clinic_booking_test from config/database.yml.
+ENV.delete("DATABASE_URL")
 require_relative "../config/environment"
 require "rails/test_help"
 

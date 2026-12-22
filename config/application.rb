@@ -17,8 +17,5 @@ module ClinicBooking
 
     # Fallback only. Staff see times in their own zone, see ApplicationController.
     config.time_zone = "Pacific Time (US & Canada)"
-
-    # The overlap trigger lives in SQL, which schema.rb can't represent.
-    config.active_record.schema_format = :sql
   end
 end

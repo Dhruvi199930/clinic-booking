@@ -17,13 +17,15 @@ class Appointment < ApplicationRecord
 
   scope :upcoming, -> { where(starts_at: Time.current..).order(:starts_at) }
 
-  # The trigger in the database is the real guard against double-booking.
+  # The exclusion constraint in the database is the real guard against double-booking.
   # If two requests race past the validation, the second insert is rejected
   # there, and this turns that into a normal form error.
   def save(**)
     super
   rescue ActiveRecord::StatementInvalid => e
-    raise unless e.message.include?("appointment_overlap")
+    # Rails 8.0 wraps Postgres's exclusion violation in StatementInvalid; the
+    # original PG error is the cause. Only our constraint becomes a form error.
+    raise unless e.cause.is_a?(PG::ExclusionViolation) && e.message.include?("appointments_no_overlap")
 
     errors.add(:base, already_booked_message)
     false
