@@ -14,8 +14,7 @@ class Practitioner < ApplicationRecord
     local_end = ends_at.in_time_zone(time_zone)
     return false if local_start.on_weekend? && !works_weekends
 
-    day = local_start.beginning_of_day
-    local_start >= day + day_starts_at_hour.hours && local_end <= day + day_ends_at_hour.hours
+    local_start >= opens_on(local_start) && local_end <= closes_on(local_start)
   end
 
   def hours_label
@@ -28,6 +27,19 @@ class Practitioner < ApplicationRecord
   end
 
   private
+
+  # Opening and closing are wall-clock times on that date. Adding hours to
+  # midnight instead is off by an hour on the two days a year the clocks
+  # change, because those days are 23 or 25 hours long.
+  def opens_on(local_time)
+    local_time.change(hour: day_starts_at_hour)
+  end
+
+  def closes_on(local_time)
+    return local_time.tomorrow.beginning_of_day if day_ends_at_hour == 24
+
+    local_time.change(hour: day_ends_at_hour)
+  end
 
   def day_ends_after_it_starts
     return if day_starts_at_hour.blank? || day_ends_at_hour.blank?
